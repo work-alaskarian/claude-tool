@@ -1,0 +1,25 @@
+[project]
+name = "ssh-mcp-server"
+version = "1.0.0"
+description = "SSH MCP Server for Claude - Real-time SSH tools"
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0.0",
+    "pydantic>=2.0.0",
+    "paramiko>=3.0.0",
+    "rich>=13.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+ssh-mcp-server = "ssh_mcp_server:mcp"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+dev-dependencies = []

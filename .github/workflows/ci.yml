@@ -1,0 +1,136 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.10', '3.11', '3.12']
+      fail-fast: false
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r ssh-remote-tool/requirements.txt
+        pip install black flake8 mypy pytest pytest-cov
+
+    - name: Run Black formatting check
+      run: black --check ssh-remote-tool/
+
+    - name: Run Flake8 linting
+      run: flake8 ssh-remote-tool/ --max-line-length=100 --ignore=E203,W503,E402
+
+    - name: Run MyPy type checking
+      run: mypy ssh-remote-tool/ --ignore-missing-imports --no-strict-optional || true
+
+    - name: Run unit tests (if available)
+      run: |
+        if [ -f ssh-remote-tool/test_mcp_server.py ]; then
+          python ssh-remote-tool/test_mcp_server.py || true
+        fi
+      shell: bash
+
+    - name: Test MCP server import
+      run: python -c "import sys; sys.path.insert(0, 'ssh-remote-tool'); from ssh_mcp_server import mcp; print('MCP server loaded successfully')"
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install security tools
+      run: |
+        pip install bandit safety
+
+    - name: Run Bandit security linter
+      run: bandit -r ssh-remote-tool/ -f json -o bandit-report.json || true
+
+    - name: Check dependencies for vulnerabilities
+      run: safety check --json || true
+
+    - name: Upload security reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: security-reports
+        path: bandit-report.json
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install build dependencies
+      run: |
+        pip install build twine
+
+    - name: Build package
+      run: |
+        cd ssh-remote-tool
+        python -m build
+
+    - name: Check package
+      run: twine check ssh-remote-tool/dist/*
+
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: dist-packages
+        path: ssh-remote-tool/dist/
+
+  release:
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Download build artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: dist-packages
+        path: ssh-remote-tool/dist/
+
+    - name: Publish to PyPI
+      env:
+        TWINE_USERNAME: __token__
+        TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+      run: |
+        pip install twine
+        twine upload ssh-remote-tool/dist/*
