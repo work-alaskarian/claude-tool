@@ -1,315 +1,540 @@
-# SSH Remote Tool
+# SSH MCP Server
 
-A powerful Python CLI tool for managing remote SSH connections and executing commands on multiple servers.
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/your-repo/ssh-remote-tool)
+[![Python](https://img.shields.io/badge/python-3.8+-green.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 
-## 🎉 MCP Tools for Claude CLI - Ready to Test!
+**Real-time SSH tools for Claude Desktop and Claude CLI**
 
-**The SSH MCP server is now configured for Claude CLI!**
+The SSH MCP Server provides seamless SSH functionality to Claude through the Model Context Protocol (MCP), enabling remote command execution, file operations, and system monitoring directly from Claude's interface.
 
-**IMPORTANT:** You must test in a **NEW Claude CLI session** (not this one).
+---
 
-📖 **See:** [`TEST_IN_NEW_SESSION.md`](TEST_IN_NEW_SESSION.md) for step-by-step verification instructions.
+## Table of Contents
 
-**Quick Test:**
-1. Open a NEW terminal
-2. Run: `cd "C:\Users\ASK 1\Documents\yousef\claude-tool" && claude`
-3. Ask: "What tools do you have available?"
-4. You should see: `ssh_execute`, `ssh_gpu_status`, `ssh_system_info`, `ssh_mkdir`, `ssh_list_files`, `ssh_upload_file`, `ssh_download_file`
+- [Features](#features)
+- [Quick Start](#quick-start)
+- [Documentation](#documentation)
+- [MCP Tools](#mcp-tools)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
 
 ## Features
 
-- 🚀 **Interactive SSH Sessions** - Open full interactive shells on remote hosts
-- 📦 **Batch Command Execution** - Run multiple commands in sequence
-- 📁 **Remote File Operations** - Create directories, check file existence, upload/download files
-- 💾 **Save Configurations** - Store host credentials for quick access
-- 📜 **Script Files** - Execute commands from text files
-- 🎨 **Beautiful CLI** - Rich terminal output with colors and tables
-- 🔄 **File Transfer** - Upload files from local PC to remote server and download files back
+- **Remote Command Execution** - Run commands on any SSH-accessible server
+- **GPU Monitoring** - Query GPU status via nvidia-smi
+- **System Information** - Retrieve system metrics (CPU, RAM, disk, hostname)
+- **File Operations** - Upload, download, and manage remote files
+- **Directory Synchronization** - Sync directories using rsync
+- **Persistent Configuration** - Save connection credentials securely
+- **Multiple Interfaces** - CLI tools, MCP server, and programmatic API
+- **Cross-Platform** - Works on Windows, Linux, and macOS
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Python 3.8 or higher
+- pip (Python package manager)
+- SSH access to a remote server
+
+### Installation
+
+```bash
+# Navigate to project directory
+cd ssh-remote-tool
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Configure your first SSH connection
+python ssh_cli.py config add-host myserver -h 192.168.1.100 -u username
+
+# Test the connection
+python ssh_cli.py exec -h 192.168.1.100 -u username "whoami"
+```
+
+### Using with Claude Desktop
+
+```bash
+# Configure Claude Desktop
+python setup_claude.py
+
+# Restart Claude Desktop
+```
+
+Now you can use SSH tools directly in Claude:
+
+- "Execute 'ls -la' on myserver"
+- "Check the GPU status on myserver"
+- "Upload file.txt to /tmp/ on myserver"
+
+---
+
+## Documentation
+
+Comprehensive documentation is available in the [docs/](docs/) directory:
+
+| Document | Description |
+|----------|-------------|
+| **[docs/README.md](docs/README.md)** | Main documentation index |
+| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | System architecture and design patterns |
+| **[docs/SECURITY.md](docs/SECURITY.md)** | Security best practices and guidelines |
+| **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)** | Setup and configuration guide |
+| **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** | Common issues and solutions |
+| **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** | Contributing guidelines |
+| **[docs/MIGRATION.md](docs/MIGRATION.md)** | Version migration guide |
+| **[docs/CHANGELOG.md](docs/CHANGELOG.md)** | Version history and changes |
+
+## Project Structure
+
+```
+ssh-remote-tool/
+├── docs/           # Documentation (architecture, security, guides)
+├── working/        # Core implementation files
+├── components/     # New components (session manager, policy layer)
+├── tests/          # Test suite
+├── archive/        # Archived files
+├── config/         # Configuration modules
+├── core/           # Core utilities
+├── mcp_server/     # MCP server implementation
+├── ssh/            # SSH-related modules
+└── scripts/        # Utility scripts
+```
+
+---
+
+## MCP Tools
+
+The SSH MCP Server provides 8 tools to Claude:
+
+### Command Execution
+
+**`ssh_execute`**
+Execute any command on remote server
+```python
+ssh_execute(username="user", command="ls -la", host="192.168.1.100")
+```
+
+### System Monitoring
+
+**`ssh_gpu_status`**
+Get GPU information via nvidia-smi
+```python
+ssh_gpu_status(username="user", host="192.168.1.100")
+```
+
+**`ssh_system_info`**
+Get system metrics (hostname, CPU, RAM, disk)
+```python
+ssh_system_info(username="user", host="192.168.1.100")
+```
+
+### File Operations
+
+**`ssh_mkdir`**
+Create directories with parent support
+```python
+ssh_mkdir(username="user", path="/opt/myapp", parents=True)
+```
+
+**`ssh_list_files`**
+List directory contents
+```python
+ssh_list_files(username="user", path="/tmp", host="192.168.1.100")
+```
+
+**`ssh_upload_file`**
+Upload files via SFTP
+```python
+ssh_upload_file(username="user", local_path="/local/file.txt", remote_path="/remote/file.txt")
+```
+
+**`ssh_download_file`**
+Download files via SFTP
+```python
+ssh_download_file(username="user", remote_path="/remote/file.txt", local_path="/local/file.txt")
+```
+
+**`ssh_rsync_sync`**
+Sync directories using rsync
+```python
+ssh_rsync_sync(username="user", local_path="/local/project", remote_path="/remote/project", direction="push")
+```
+
+---
 
 ## Installation
 
-1. Navigate to the project directory:
-```bash
-cd ssh-remote-tool
-```
+### System Requirements
 
-2. Install dependencies:
+- **Python:** 3.8 or higher
+- **Operating System:** Windows, Linux, macOS
+- **Network:** SSH access to remote servers
+
+### Dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Make the CLI executable (Linux/Mac):
+**Core dependencies:**
+- `paramiko>=3.0.0` - SSH connectivity
+- `click>=8.1.0` - CLI framework
+- `rich>=13.0.0` - Terminal formatting
+- `pyyaml>=6.0` - Configuration file parsing
+- `mcp` - Model Context Protocol server framework
+- `pydantic` - Data validation
+
+### Claude Desktop Setup
+
+**Windows:**
 ```bash
-chmod +x ssh_cli.py
+python setup_claude.py
 ```
 
-## Quick Start
+This updates `%APPDATA%\Claude\claude_desktop_config.json` with the SSH MCP server configuration.
 
-### 1. Execute Commands on Remote Host
+**Manual Configuration:**
 
-```bash
-# Single command
-python ssh_cli.py exec -h 192.168.1.100 -u admin "ls -la"
+Edit `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS):
 
-# Multiple commands
-python ssh_cli.py exec -h 192.168.1.100 -u admin "whoami" "pwd" "df -h"
-
-# With custom port
-python ssh_cli.py exec -h example.com -u user -p 2222 "uname -a"
-
-# Password will be prompted if not provided with -p
+```json
+{
+  "mcpServers": {
+    "ssh-remote": {
+      "command": "python",
+      "args": [
+        "C:\\Users\\ASK 1\\Documents\\yousef\\claude-tool\\ssh-remote-tool\\ssh_mcp_server.py"
+      ]
+    }
+  }
+}
 ```
 
-### 2. Open Interactive Shell
+### Verification
 
+**Test MCP Server:**
 ```bash
-python ssh_cli.py shell -h 192.168.1.100 -u admin
+python test_mcp_server.py
 ```
 
-This opens a full interactive shell where you can type commands directly.
-
-### 3. Create Remote Directory
-
+**List Available Tools:**
 ```bash
-# Basic directory creation
-python ssh_cli.py mkdir -h 192.168.1.100 -u admin /tmp/newdir
-
-# Create with parent directories
-python ssh_cli.py mkdir -h 192.168.1.100 -u admin /opt/app/data -p
-
-# With custom permissions
-python ssh_cli.py mkdir -h 192.168.1.100 -u admin /opt/app -m 750
+python test_mcp_list_tools.py
 ```
 
-### 4. Execute Script Files
-
-Create a file `commands.txt`:
+**Test File Transfer:**
 ```bash
-# Update system
-sudo apt update
-
-# Install packages
-sudo apt install -y python3 python3-pip
-
-# Create working directory
-mkdir -p /opt/myapp
-
-# Clone repository
-git clone https://github.com/user/repo.git /opt/myapp
-
-# Install requirements
-pip3 install -r /opt/myapp/requirements.txt
+python test_file_transfer.py
 ```
 
-Run the script:
-```bash
-python ssh_cli.py script -h 192.168.1.100 -u admin commands.txt
-```
+---
 
-Stop on first error:
-```bash
-python ssh_cli.py script -h 192.168.1.100 -u admin commands.txt --stop-on-error
-```
+## Configuration
 
-### 5. Save Host Configurations
+### Configuration File
 
-Save a host for quick access:
-```bash
-python ssh_cli.py config add-host myserver -h 192.168.1.100 -u admin
-```
+**Location:** `~/.ssh-remote/config.yaml`
 
-List saved hosts:
-```bash
-python ssh_cli.py config list-hosts
-```
-
-Connect to saved host:
-```bash
-# Interactive shell
-python ssh_cli.py config use myserver
-
-# Execute commands
-python ssh_cli.py config use myserver "ls -la" "whoami"
-```
-
-## Configuration Files
-
-Host configurations are saved in: `~/.ssh-remote/config.yaml`
-
-Example structure:
+**Structure:**
 ```yaml
 hosts:
   myserver:
     host: 192.168.1.100
-    username: admin
-    password: secret  # Optional
-    port: 22
+    username: myuser
+    password: mypassword  # Optional
+    port: 22              # Optional, defaults to 22
   production:
     host: prod.example.com
     username: deploy
     port: 2222
+
 scripts:
-  setup:
-    - apt update
-    - apt install -y python3
+  deploy:
+    - git pull origin main
+    - npm install
+    - npm run build
+    - systemctl restart myapp
 ```
 
-## Use Cases
+### Adding Hosts
 
-### 1. Server Initial Setup
+**Using CLI:**
+```bash
+python ssh_cli.py config add-host myserver -h 192.168.1.100 -u myuser
+```
+
+**Manually:**
+Edit `~/.ssh-remote/config.yaml`
+
+### Listing Hosts
 
 ```bash
-# Create setup script
-cat > setup.sh << 'EOF'
-#!/bin/bash
-# Update system
-sudo apt update && sudo apt upgrade -y
-
-# Install essentials
-sudo apt install -y curl git vim htop
-
-# Setup firewall
-sudo ufw allow OpenSSH
-sudo ufw enable
-
-# Create user
-sudo useradd -m -s /bin/bash deploy
-EOF
-
-# Execute on remote server
-python ssh_cli.py script -h new-server.com -u root setup.txt
+python ssh_cli.py config list-hosts
 ```
 
-### 2. Deploy Applications
+### Removing Hosts
 
 ```bash
-# deploy.txt
-cd /var/www/myapp
-git pull origin main
-npm install
-npm run build
-sudo systemctl restart myapp
-
-python ssh_cli.py script -h production.com -u deploy deploy.txt
+python ssh_cli.py config remove-host myserver
 ```
 
-### 3. System Monitoring
+---
 
+## Usage
+
+### CLI Tools
+
+**Full-featured CLI:**
 ```bash
-python ssh_cli.py exec -h server1.example.com -u admin \
-  "free -h" \
-  "df -h" \
-  "uptime" \
-  "ps aux | grep python"
+python ssh_cli.py exec -h 192.168.1.100 -u myuser "whoami"
+python ssh_cli.py shell -h 192.168.1.100 -u myuser
+python ssh_cli.py mkdir -h 192.168.1.100 -u myuser /tmp/test
 ```
 
-### 4. Bulk Operations on Multiple Servers
-
+**Quick commands:**
 ```bash
-# Create a wrapper script
-for server in server1 server2 server3; do
-  python ssh_cli.py exec -h $server.example.com -u admin \
-    "sudo apt update && sudo apt upgrade -y"
-done
+python ssh.py myuser "ls -la"
 ```
 
-### 5. Configuration Management
-
+**Interactive shell:**
 ```bash
-# Configure web server
-cat > nginx-setup.txt << 'EOF'
-# Install Nginx
-sudo apt install -y nginx
-
-# Create config directory
-sudo mkdir -p /etc/nginx/sites-available
-
-# Copy custom config
-sudo cp ~/myapp.conf /etc/nginx/sites-available/
-
-# Enable site
-sudo ln -s /etc/nginx/sites-available/myapp.conf /etc/nginx/sites-enabled/
-
-# Test and restart
-sudo nginx -t
-sudo systemctl restart nginx
-EOF
-
-python ssh_cli.py script -h web.example.com -u admin nginx-setup.txt
+python shell.py myuser
 ```
 
-## Security Best Practices
+**Persistent connection:**
+```bash
+python keep.py myuser
+```
 
-1. **Use SSH Keys Instead of Passwords** (future enhancement)
-2. **Don't Save Passwords** - Let the tool prompt you
-3. **Use Separate User Accounts** - Don't use root for daily operations
-4. **Limit Sudo Access** - Only allow specific commands
-5. **Monitor Logs** - Check `/var/log/auth.log` for SSH access
+### Claude Desktop
+
+After configuration, use natural language:
+
+- "Execute 'df -h' on myserver"
+- "Get system info for myserver"
+- "Create directory /tmp/test on myserver"
+- "Upload file.txt to /tmp/ on myserver"
+- "Download /var/log/app.log to my local machine"
+
+### Claude CLI
+
+The Claude CLI uses the same MCP server configuration. No additional setup required.
+
+---
+
+## Architecture
+
+### System Diagram
+
+```
+Claude Desktop/CLI → MCP Server → SSH Manager → Remote Server
+```
+
+### Component Overview
+
+1. **MCP Server Layer** (`ssh_mcp_server.py`)
+   - Exposes SSH functionality as MCP tools
+   - Handles incoming tool requests
+   - Validates parameters and credentials
+
+2. **SSH Engine** (`ssh_manager.py`)
+   - Manages SSH connections using paramiko
+   - Executes commands on remote servers
+   - Handles file transfers (SFTP)
+
+3. **Configuration Layer** (`config.py`)
+   - Persistent storage of host credentials
+   - YAML-based configuration management
+
+For detailed architecture documentation, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+---
+
+## Security
+
+### Current Security Model
+
+- **Credential Storage:** Plain text in `~/.ssh-remote/config.yaml`
+- **Host Verification:** AutoAddPolicy (no verification)
+- **Authentication:** Password-based
+
+### Security Best Practices
+
+1. **File Permissions:**
+   ```bash
+   chmod 600 ~/.ssh-remote/config.yaml
+   chmod 700 ~/.ssh-remote/
+   ```
+
+2. **Don't commit to version control:**
+   Add to `.gitignore`:
+   ```
+   .ssh-remote/
+   ```
+
+3. **Use environment variables for sensitive data**
+
+4. **Verify host keys manually before first use**
+
+For comprehensive security guidelines, see [docs/SECURITY.md](docs/SECURITY.md).
+
+---
 
 ## Troubleshooting
 
-### Connection Timeout
-```
-Error: Connection timeout to 192.168.1.100:22
-```
-- Check if the host is reachable: `ping 192.168.1.100`
-- Verify SSH port is open: `telnet 192.168.1.100 22`
-- Check firewall settings
+### Common Issues
 
-### Authentication Failed
-```
-Error: Authentication failed for admin@192.168.1.100
-```
-- Verify username and password
-- Check if account is locked
-- Ensure password authentication is enabled on server
+**Connection Timeout:**
+```bash
+# Check if host is reachable
+ping 192.168.1.100
 
-### Command Timeout
-```
-Error: Command timeout after 30 seconds
-```
-- Some commands take longer to complete
-- Consider breaking long-running commands into smaller steps
-
-## Advanced Usage
-
-### Programmatic Use
-
-```python
-from ssh_manager import SSHManager
-
-# Using context manager (auto-connect and disconnect)
-with SSHManager('192.168.1.100', 'admin', 'password') as ssh:
-    # Create directory
-    ssh.mkdir('/opt/myapp')
-
-    # Execute commands
-    exit_code, stdout, stderr = ssh.execute_command('ls -la')
-    print(stdout)
-
-    # Execute multiple commands
-    results = ssh.execute_commands([
-        'cd /opt/myapp',
-        'git pull',
-        'npm install',
-        'systemctl restart myapp'
-    ])
+# Verify SSH port is open
+telnet 192.168.1.100 22
 ```
 
-## Future Enhancements
+**Authentication Failed:**
+```bash
+# Test manual SSH connection
+ssh user@host
 
-- [ ] SSH key authentication
-- [ ] SFTP file upload/download
-- [ ] Multi-host parallel execution
-- [ ] Command output logging
-- [ ] Configuration file encryption
-- [ ] Interactive file editor
-- [ ] Port forwarding/tunneling
+# Check if password authentication is enabled on server
+sudo grep PasswordAuthentication /etc/ssh/sshd_config
+```
 
-## License
+**Tools Not Available in Claude:**
+```bash
+# Test MCP server
+python test_mcp_stdio.py
 
-MIT License - Feel free to use and modify as needed.
+# Restart Claude Desktop
+```
+
+For comprehensive troubleshooting, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+---
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit issues or pull requests.
+We welcome contributions! Please see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines.
+
+### Development Setup
+
+```bash
+# Clone repository
+git clone https://github.com/YOUR_USERNAME/ssh-remote-tool.git
+cd ssh-remote-tool
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run tests
+python test_mcp_server.py
+```
+
+### Adding New Tools
+
+1. Define Pydantic model for output
+2. Create tool function with `@mcp.tool()` decorator
+3. Add tests in `test_mcp_server.py`
+4. Update documentation
+
+---
+
+## Testing
+
+### Test Suite
+
+```bash
+# Test all MCP tools
+python test_mcp_server.py
+
+# Test MCP server stdio
+python test_mcp_stdio.py
+
+# Test file transfer
+python test_file_transfer.py
+
+# List available tools
+python test_mcp_list_tools.py
+```
+
+### Test Coverage
+
+Aim for > 80% code coverage:
+```bash
+pip install pytest-cov
+pytest --cov=ssh_mcp_server --cov-report=html
+```
+
+---
+
+## Version History
+
+See [docs/CHANGELOG.md](docs/CHANGELOG.md) for detailed version history.
+
+### Current Version: 1.0.0 (2025-03-10)
+
+- Initial stable release
+- 8 MCP tools
+- Complete documentation
+- Comprehensive test suite
+
+---
+
+## Roadmap
+
+### Version 2.0 (Planned: Q2 2025)
+
+- SSH key authentication
+- Encrypted credential storage
+- Connection pooling
+- Enhanced security features
+
+### Version 3.0 (Planned: Q4 2025)
+
+- Async/await support
+- Multi-server batch operations
+- Advanced file operations
+- Tunneling and port forwarding
+
+---
+
+## License
+
+MIT License - See LICENSE file for details
+
+---
+
+## Support
+
+- **Documentation:** [docs/](docs/)
+- **Issues:** [GitHub Issues](https://github.com/your-repo/ssh-remote-tool/issues)
+- **Contributing:** [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)
+
+---
+
+## Acknowledgments
+
+- Built with [Paramiko](https://www.paramiko.org/) for SSH connectivity
+- Uses [FastMCP](https://github.com/modelcontextprotocol/python-sdk) for MCP server implementation
+- Integrates with [Claude](https://claude.ai) by Anthropic
+
+---
+
+**Current Version:** 1.0.0
+**Status:** Production Ready
+**Last Updated:** 2025-03-10

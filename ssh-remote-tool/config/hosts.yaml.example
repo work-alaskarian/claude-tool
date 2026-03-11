@@ -1,0 +1,80 @@
+# SSH Remote MCP Server - Host Configuration
+# Copy this file to hosts.yaml and configure your servers
+
+hosts:
+  # Development server - Full access for development
+  dev-server:
+    hostname: "10.0.0.10"
+    port: 22
+    username: "devuser"
+    auth_type: "ssh_key"
+    key_path: "~/.ssh/id_rsa"
+    allowed_tools:
+      - hosts
+      - exec
+      - files
+      - transfer
+      - sync
+      - services
+      - session
+    tags:
+      - dev
+      - linux
+    description: "Development server with full access"
+
+  # Staging server - Deploy and test
+  staging-server:
+    hostname: "10.0.0.20"
+    port: 22
+    username: "deploy"
+    auth_type: "password"
+    allowed_tools:
+      - hosts
+      - exec
+      - files
+      - transfer
+      - sync
+      - services
+    tags:
+      - staging
+      - linux
+    description: "Staging server for testing"
+
+  # Production server - Limited access
+  prod-server:
+    hostname: "10.0.0.30"
+    port: 22
+    username: "deploy"
+    auth_type: "ssh_key"
+    key_path: "~ssh/deploy_key"
+    allowed_tools:
+      - hosts
+      - exec
+      - files
+      - services
+    # NO sync, NO session on production
+    tags:
+      - prod
+      - linux
+    description: "Production server - restricted access"
+
+  # Windows server example
+  windows-server:
+    hostname: "10.0.0.40"
+    port: 22
+    username: "administrator"
+    auth_type: "password"
+    allowed_tools:
+      - hosts
+      - exec
+      - files
+    tags:
+      - windows
+      - staging
+    description: "Windows server for testing"
+
+# Default settings for all hosts
+defaults:
+  timeout: 30
+  max_retries: 3
+  connection_pool_size: 5

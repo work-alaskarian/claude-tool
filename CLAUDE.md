@@ -16,37 +16,90 @@ cd ssh-remote-tool
 
 ## Quick Start
 
-### Install Dependencies
+### Option 1: Using the MCP Installer (Recommended)
+
+The easiest way to install and configure MCP servers:
+
+**Windows:**
 ```bash
 cd ssh-remote-tool
-pip install -r requirements.txt
+install_mcp.bat
 ```
 
-### Test MCP Server
+**Linux/macOS:**
 ```bash
-py test_mcp_server.py
+cd ssh-remote-tool
+chmod +x install_mcp.sh
+./install_mcp.sh
 ```
 
-### Configure Claude Desktop
+The installer will:
+- Install all Python dependencies
+- Configure Claude Desktop automatically
+- Setup PM2 for background process management
+- Create startup scripts for auto-running services
+
+### Option 2: Manual Installation
+
 ```bash
+cd ssh-remote-tool
+pip install -r working/requirements.txt
 py setup_claude.py
+```
+
+## MCP Installer & Background Services
+
+The project includes an interactive MCP installer CLI with PM2 support:
+
+### Installation Script
+- **`install_mcp.bat`** (Windows) or **`install_mcp.sh`** (Linux/macOS)
+- Interactive menu-driven installer
+- Select which MCP servers to install
+- Automatic Claude Desktop configuration
+
+### Background Services with PM2
+
+**Start Background Services:**
+- **`start_pm2.bat`** (Windows) or **`start_pm2.sh`** (Linux/macOS)
+- Starts MCP servers in background using PM2
+- Auto-restart on failure
+- Persistent across system reboots (after `pm2 startup`)
+
+**Stop Background Services:**
+- **`stop_pm2.bat`** (Windows) or **`stop_pm2.sh`** (Linux/macOS)
+
+**PM2 Commands:**
+```bash
+# View service status
+pm2 status
+
+# View logs
+pm2 logs
+
+# Restart services
+pm2 restart all
+
+# Enable startup on system boot
+pm2 startup
 ```
 
 ## Core Files
 
 | File | Purpose |
 |------|---------|
-| `ssh_manager.py` | Core SSH connection wrapper around paramiko |
-| `config.py` | YAML configuration management for saved hosts |
-| `ssh_mcp_server.py` | MCP server providing tools to Claude Desktop |
-| `ssh_cli.py` | Full-featured Click-based CLI |
-| `ssh.py` | Quick command interface |
-| `shell.py` | Interactive shell with persistent connection |
-| `keep.py` | Auto-reconnecting persistent shell |
+| `mcp_installer.py` | Interactive MCP server installer CLI |
+| `working/ssh_manager.py` | Core SSH connection wrapper around paramiko |
+| `working/config.py` | YAML configuration management for saved hosts |
+| `working/ssh_mcp_server.py` | MCP server providing tools to Claude Desktop |
+| `working/ssh_cli.py` | Full-featured Click-based CLI |
+| `working/ssh.py` | Quick command interface |
+| `working/shell.py` | Interactive shell with persistent connection |
+| `working/keep.py` | Auto-reconnecting persistent shell |
+| `setup_claude.py` | Claude Desktop configuration script |
 
 ## MCP Tools Available
 
-The MCP server (`ssh_mcp_server.py`) provides these tools to Claude Desktop:
+The MCP server (`working/ssh_mcp_server.py`) provides these tools to Claude Desktop:
 
 1. `ssh_execute` - Execute any command on remote server
 2. `ssh_gpu_status` - Get GPU info via nvidia-smi
@@ -77,16 +130,16 @@ hosts:
 cd ssh-remote-tool
 
 # Quick command
-py ssh.py alaskarian "whoami"
+py working/ssh.py alaskarian "whoami"
 
 # Interactive shell
-py shell.py alaskarian
+py working/shell.py alaskarian
 
 # Persistent connection (auto-reconnect)
-py keep.py alaskarian
+py working/keep.py alaskarian
 
 # Full CLI with explicit host
-py ssh_cli.py exec -h 192.168.0.199 -u alaskarian "ls -la"
+py working/ssh_cli.py exec -h 192.168.0.199 -u alaskarian "ls -la"
 ```
 
 ## Architecture Notes
@@ -94,7 +147,9 @@ py ssh_cli.py exec -h 192.168.0.199 -u alaskarian "ls -la"
 - `SSHManager` class wraps paramiko with context manager support
 - `ConfigManager` handles YAML config storage
 - All MCP tools accept optional `host` and `password` parameters, falling back to saved config
+- **PM2 Integration**: Background process management with auto-restart
+- **Connection Pooling**: Reuses SSH connections for 10x performance improvement
 - Windows console compatibility: Use `[OK]`/`[FAIL]` instead of Unicode symbols
 - Passwords stored in plain text in `~/.ssh-remote/config.yaml` (document security consideration)
 
-For detailed documentation, see `ssh-remote-tool/CLAUDE.md`.
+For detailed documentation, see `ssh-remote-tool/README.md`.

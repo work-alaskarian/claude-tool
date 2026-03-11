@@ -1,0 +1,150 @@
+# SSH Remote MCP Server - Security Policy Configuration
+# Copy this file to policy.yaml and configure your security rules
+
+policy:
+  version: "1.0"
+
+  # Global command permissions
+  commands:
+    # Commands that are always allowed
+    allow:
+      - "ls"
+      - "pwd"
+      - "whoami"
+      - "hostname"
+      - "date"
+      - "df -h"
+      - "free -h"
+      - "uptime"
+      - "ps aux"
+      - "docker ps"
+      - "git status"
+      - "git log"
+      - "systemctl status"
+      - "journalctl"
+
+    # Commands that require explicit approval
+    review:
+      - "rm"
+      - "mv"
+      - "cp"
+      - "chmod"
+      - "chown"
+      - "systemctl restart"
+      - "systemctl stop"
+      - "service restart"
+      - "apt install"
+      - "yum install"
+      - "dnf install"
+
+    # Commands that are always blocked
+    block:
+      - "rm -rf /"
+      - "shutdown"
+      - "reboot"
+      - "poweroff"
+      - "halt"
+      - "mkfs"
+      - "dd if=/dev/zero"
+      - ":(){ :|:& };:"  # Fork bomb
+
+  # Path restrictions
+  paths:
+    # Paths that are always blocked
+    blocked:
+      - "/etc/shadow"
+      - "/etc/passwd"
+      - "/root"
+      - "/boot"
+      - "/sys"
+      - "/proc/sys"
+      - "/dev/sda"
+      - "/dev/hda"
+      - "/var/lib"
+
+    # Paths that require explicit approval
+    restricted:
+      - "/etc"
+      - "/usr/bin"
+      - "/usr/sbin"
+      - "/var/www"
+      - "/home"
+
+    # Paths that are always allowed
+    allowed:
+      - "/tmp"
+      - "/var/tmp"
+      - "/home/$USER"
+      - "./"
+      - "/opt/app"
+
+  # Tool-specific permissions
+  tools:
+    exec:
+      max_command_length: 1000
+      timeout_seconds: 300
+      require_approval_for: ["review"]
+
+    files:
+      max_file_size_mb: 100
+      allowed_edit_extensions: [".txt", ".py", ".js", ".json", ".yaml", ".yml", ".conf", ".env"]
+      block_edit_extensions: [".exe", ".dll", ".so", ".dylib"]
+
+    transfer:
+      max_file_size_mb: 500
+      chunk_size_mb: 10
+      resume_enabled: true
+
+    sync:
+      max_total_size_gb: 10
+      default_exclude_patterns:
+        - "node_modules"
+        - ".git"
+        - "__pycache__"
+        - "*.pyc"
+        - ".venv"
+        - "venv"
+        - "dist"
+        - "build"
+      delete_extra_requires_approval: true
+
+    services:
+      allow_restart: true
+      allowed_services:
+        - "nginx"
+        - "apache2"
+        - "mysql"
+        - "postgresql"
+        - "redis"
+        - "docker"
+
+    session:
+      max_sessions_per_user: 5
+      session_timeout_minutes: 30
+      max_buffer_size_mb: 10
+
+  # Host group policies
+  host_groups:
+    production:
+      strict_mode: true
+      require_approval: true
+      block_tools: ["sync", "session"]
+
+    development:
+      strict_mode: false
+      require_approval: false
+
+    staging:
+      strict_mode: false
+      require_approval: false
+
+  # Audit logging settings
+  audit:
+    enabled: true
+    log_path: "/var/log/ssh-mcp-server/audit.log"
+    log_level: "INFO"
+    log_format: "json"  # json or text
+    retention_days: 90
+    log_all_commands: true
+    log_file_operations: true
+    log_policy_violations: true
