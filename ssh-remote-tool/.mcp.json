@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "ssh-remote": {
+      "command": "C:\\Users\\ASK 1\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "args": [
+        "C:\\Users\\ASK 1\\Documents\\yousef\\claude-tool\\ssh-remote-tool\\run_server.py"
+      ]
+    }
+  }
+}

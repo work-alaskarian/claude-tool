@@ -1,0 +1,20 @@
+CURRENT CONFIGURATION:
+======================
+
+File: C:\Users\ASK 1\AppData\Roaming\Claude\claude_desktop_config.json
+
+{
+  "mcpServers": {
+    "ssh-remote": {
+      "command": "FULL PATH TO PYTHON.EXE",
+      "args": ["FULL PATH TO run_server.py"]
+    }
+  }
+}
+
+SERVER FILE EXISTS:
+==================
+-rwxr-xr-x 1 ASK 1 197121 355 Mar 12 12:45 run_server.py*
+
+SERVER TEST:
+  [OK] Server loads successfully!
